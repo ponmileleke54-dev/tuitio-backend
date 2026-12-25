@@ -282,8 +282,15 @@ func openAPISchemas() map[string]any {
 	integer := func() map[string]any { return map[string]any{"type": "integer"} }
 	return map[string]any{
 		"Error": map[string]any{
-			"type":       "object",
-			"properties": map[string]any{"error": str()},
+			"type": "object",
+			"properties": map[string]any{
+				"type":   str(),
+				"title":  str(),
+				"status": integer(),
+				"detail": str(),
+				"error":  str(),
+			},
+			"required": []string{"type", "title", "status", "detail"},
 		},
 		"Status": map[string]any{
 			"type":       "object",
@@ -502,9 +509,9 @@ func responseRef(ref string) map[string]any {
 
 func errorResponse() map[string]any {
 	return map[string]any{
-		"description": "Error",
+		"description": "RFC 7807 problem details",
 		"content": map[string]any{
-			"application/json": map[string]any{
+			"application/problem+json": map[string]any{
 				"schema": map[string]any{"$ref": "#/components/schemas/Error"},
 			},
 		},

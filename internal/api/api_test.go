@@ -444,7 +444,7 @@ func TestGrantIDValidation(t *testing.T) {
 		if rec.Code != http.StatusBadRequest {
 			t.Errorf("id %q: expected 400, got %d", id, rec.Code)
 		}
-		var body map[string]string
+		var body map[string]any
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 			t.Errorf("id %q: body not json: %v", id, err)
 		}

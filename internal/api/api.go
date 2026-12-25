@@ -582,25 +582,6 @@ func nextPageURL(r *http.Request, nextCursor string) string {
 	return u.String()
 }
 
-// allowQueryParams rejects any query parameter not named in allowed, writing a
-// 400 and returning false if it finds one. A typo'd filter (?institutons= for
-// ?institution=) is otherwise silently ignored by url.Values.Get and the
-// caller gets an unfiltered page back with no indication anything was wrong;
-// this makes that fail loudly instead.
-func allowQueryParams(w http.ResponseWriter, r *http.Request, allowed ...string) bool {
-	allow := make(map[string]bool, len(allowed))
-	for _, a := range allowed {
-		allow[a] = true
-	}
-	for key := range r.URL.Query() {
-		if !allow[key] {
-			writeError(w, http.StatusBadRequest, "unknown query parameter: "+key)
-			return false
-		}
-	}
-	return true
-}
-
 func parseID(w http.ResponseWriter, raw string) (int64, bool) {
 	id, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil || id < 0 {
@@ -621,8 +602,28 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	}
 }
 
+// problem is an RFC 7807 problem details body. error is kept as an extension
+// member so older clients that read {"error": ...} keep working.
+type problem struct {
+	Type   string `json:"type"`
+	Title  string `json:"title"`
+	Status int    `json:"status"`
+	Detail string `json:"detail"`
+	Error  string `json:"error"`
+}
+
 func writeError(w http.ResponseWriter, code int, msg string) {
-	writeJSON(w, code, map[string]string{"error": msg})
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(code)
+	if err := json.NewEncoder(w).Encode(problem{
+		Type:   "about:blank",
+		Title:  http.StatusText(code),
+		Status: code,
+		Detail: msg,
+		Error:  msg,
+	}); err != nil {
+		slog.Default().Error("write error response", "error", err)
+	}
 }
 
 func writeInternal(w http.ResponseWriter, r *http.Request, op string, err error) {

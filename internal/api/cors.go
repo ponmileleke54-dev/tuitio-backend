@@ -37,7 +37,7 @@ func (m *corsMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		w.WriteHeader(http.StatusForbidden)
+		writeError(w, http.StatusForbidden, "origin not allowed")
 		return
 	}
 	m.next.ServeHTTP(w, r)

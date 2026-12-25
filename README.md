@@ -51,6 +51,20 @@ them into a Postgres read model the frontend can query.
 | `GET /openapi.json` | OpenAPI 3.1 description of every route above; a drift test keeps it in sync |
 | `GET /metrics` | Prometheus metrics (indexer lag, event/RPC counters, request-duration histogram) |
 
+### Errors
+
+Failed requests return an [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807)
+problem details body with `Content-Type: application/problem+json`:
+
+```json
+{"type":"about:blank","title":"Not Found","status":404,"detail":"grant not found","error":"grant not found"}
+```
+
+`detail` explains the failure and `error` mirrors it for older clients. The API
+uses `400` for invalid input, `403` for a rejected cross-origin preflight, `404`
+for a missing resource, `500` for an internal failure, and `503` when a feature
+or the database is unavailable. `GET /readyz` uses its own readiness object.
+
 ### List pagination
 
 `/api/institutions`, `/api/grants` and `/api/activity` accept cursor pagination so
