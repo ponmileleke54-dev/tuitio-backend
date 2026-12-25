@@ -101,7 +101,7 @@ func TestErrorPathsValidation(t *testing.T) {
 // a browser preflight from an origin not on the allowlist is rejected with a
 // 403 problem body and no allow-origin header.
 func TestErrorPathsCrossOriginForbidden(t *testing.T) {
-	h := New(nil).RoutesWithCORS([]string{"https://allowed.example"})
+	h := New(nil).WithoutAuth().RoutesWithCORS([]string{"https://allowed.example"})
 
 	req := httptest.NewRequest(http.MethodOptions, "/api/grants", nil)
 	req.Header.Set("Origin", "https://evil.example")

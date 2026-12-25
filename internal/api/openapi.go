@@ -125,6 +125,24 @@ func openAPIPaths() map[string]any {
 				},
 			},
 		},
+		"/api/institutions/{address}/grants": map[string]any{
+			"get": map[string]any{
+				"summary":     "List grants directed at one institution",
+				"operationId": "listInstitutionGrants",
+				"parameters": []map[string]any{
+					pathParam("address", "Stellar account address of the institution"),
+					queryParam("status", "Filter by grant status (e.g. active)"),
+					pageLimitParam(),
+					queryParam("cursor", "Opaque cursor returned as next_cursor on the previous page"),
+				},
+				"responses": map[string]any{
+					"200": responseRef("GrantPage"),
+					"400": errorResponse(),
+					"404": errorResponse(),
+					"504": errorResponse(),
+				},
+			},
+		},
 		"/api/institutions/{address}/reviews": map[string]any{
 			"get": map[string]any{
 				"summary":     "List reviews and cached rating for an institution",
